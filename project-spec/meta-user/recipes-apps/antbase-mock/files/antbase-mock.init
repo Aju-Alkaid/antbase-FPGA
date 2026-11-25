@@ -1,0 +1,70 @@
+#!/bin/sh
+
+daemon=/usr/bin/antbase-server
+pidfile=/run/antbase-mock.pid
+logfile=/var/log/antbase-mock.log
+ANTBASE_HOST=127.0.0.1
+ANTBASE_PORT=9000
+ANTBASE_INTERFACE=
+ANTBASE_PREFIX=24
+
+if [ -r /etc/default/antbase-mock ]; then
+    . /etc/default/antbase-mock
+fi
+
+running() {
+    [ -r "$pidfile" ] && read -r service_pid < "$pidfile" || return 1
+    case "$service_pid" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    [ "$service_pid" -gt 1 ] && [ "$(readlink "/proc/$service_pid/exe")" = "$daemon" ]
+}
+
+start_service() {
+    running && return 0
+    if [ -n "$ANTBASE_INTERFACE" ]; then
+        ip link set dev "$ANTBASE_INTERFACE" up &&
+            ip -4 addr replace "$ANTBASE_HOST/$ANTBASE_PREFIX" dev "$ANTBASE_INTERFACE" || return 1
+    fi
+    umask 027
+    printf '\nStarting antbase-mock at %s:%s\n' "$ANTBASE_HOST" "$ANTBASE_PORT" >> "$logfile" || return 1
+    start-stop-daemon -S -c petalinux -x "$daemon" -- --host "$ANTBASE_HOST" --port "$ANTBASE_PORT" \
+        </dev/null >>"$logfile" 2>&1 &
+    printf '%s\n' "$!" > "$pidfile" || return 1
+    sleep 1
+    if ! running; then
+        printf 'antbase-mock failed to start. See %s\n' "$logfile" >&2
+        return 1
+    fi
+    printf 'antbase-mock running (PID %s)\n' "$service_pid"
+}
+
+stop_service() {
+    running || return 0
+    kill -TERM "$service_pid" || return 1
+    attempts=0
+    while running && [ "$attempts" -lt 5 ]; do
+        sleep 1
+        attempts=$((attempts + 1))
+    done
+    if running; then
+        printf 'antbase-mock did not stop (PID %s)\n' "$service_pid" >&2
+        return 1
+    fi
+    rm -f -- "$pidfile"
+}
+
+case "${1:-}" in
+    start) start_service ;;
+    stop) stop_service ;;
+    restart) stop_service && start_service ;;
+    status)
+        if running; then
+            printf 'antbase-mock running (PID %s)\n' "$service_pid"
+        else
+            printf 'antbase-mock stopped\n'
+            exit 3
+        fi
+        ;;
+    *) printf 'Usage: %s {start|stop|restart|status}\n' "$0" >&2; exit 2 ;;
+esac
