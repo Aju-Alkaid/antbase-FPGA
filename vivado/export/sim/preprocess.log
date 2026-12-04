@@ -1,0 +1,36 @@
+#-----------------------------------------------------------
+# xsim v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Fri Nov 27 18:12:09 2026
+# Process ID         : 15660
+# Current directory  : C:/Users/29584/AppData/Local/Temp/antbase-preprocess-xsim-9ad672ae9fed42c7815654ace7ea8aa5
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/antbase_preprocess_sim/xsim_script.tcl}
+# Log file           : C:/Users/29584/AppData/Local/Temp/antbase-preprocess-xsim-9ad672ae9fed42c7815654ace7ea8aa5/xsim.log
+# Journal file       : C:/Users/29584/AppData/Local/Temp/antbase-preprocess-xsim-9ad672ae9fed42c7815654ace7ea8aa5\xsim.jou
+# Running On         : ALKAID-
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 19045
+# Processor Detail   : AMD Ryzen 7 8845HS w/ Radeon 780M Graphics
+# CPU Frequency      : 3793 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 34155 MB
+# Swap memory        : 30373 MB
+# Total Virtual      : 64528 MB
+# Available Virtual  : 8091 MB
+#-----------------------------------------------------------
+source xsim.dir/antbase_preprocess_sim/xsim_script.tcl
+# xsim {antbase_preprocess_sim} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PREPROCESS_CASE_PASS W=1 H=1 MAP=0 checked=3 stalled=14
+PREPROCESS_CASE_PASS W=5 H=1 MAP=3 checked=15 stalled=11
+PREPROCESS_CASE_PASS W=7 H=9 MAP=2 checked=189 stalled=244
+PREPROCESS_CASE_PASS W=33 H=129 MAP=1 checked=12771 stalled=7655
+PREPROCESS_CASE_PASS W=320 H=240 MAP=0 checked=230400 stalled=152620
+PREPROCESS_ALL_PASS
+$finish called at time : 8647885 ns : File "E:/FPGA/FPGA-project/antbase-FPGA/vivado/sim/tb_antbase_preprocess.sv" Line 186
+exit
+INFO: [Common 17-206] Exiting xsim at Fri Nov 27 18:12:15 2026...

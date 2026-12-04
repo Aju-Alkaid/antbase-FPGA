@@ -1,0 +1,1168 @@
+
+****** Vivado v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Fri Nov 27 18:11:36 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source {E:\FPGA\FPGA-project\antbase-FPGA\vivado\scripts\mk_project.tcl}
+# set script_dir [file normalize [file dirname [info script]]]
+# set pl_dir [file dirname $script_dir]
+# set src_dir [file join $pl_dir src]
+# set run_dir [pwd]
+# set full [expr {[info exists ::env(ANTBASE_FULL)] && $::env(ANTBASE_FULL) eq "1"}]
+# set project_name [expr {$full ? "antbase-pl-dev" : "antbase-pl"}]
+# create_project $project_name [file join $run_dir project] -part xc7z010clg400-1
+INFO: [ProjectBase 1-489] The host OS only allows 260 characters in a normal path. The project is stored in a path with more than 80 characters. If you experience issues with IP, Block Designs, or files not being found, please consider moving the project to a location with a shorter path. Alternately consider using the OS subst command to map part of the path to a drive letter.
+Current project path is 'E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project'
+# set files [list [file join $src_dir antbase_testsrc.v]]
+# if {$full} {
+#     set files [concat $files [glob -directory $src_dir *.v]]
+#     set files [lsort -unique $files]
+# }
+# add_files -norecurse $files
+# set_property source_mgmt_mode All [current_project]
+# source [file join $script_dir ps7_params.tcl]
+## proc ps7_apply_repo_params {ps7 hwh_path} {
+##     set handle [open $hwh_path r]
+##     set hwh [read $handle]
+##     close $handle
+##     if {![regexp {<MODULE [^>]*MODTYPE="processing_system7"[^>]*>(.*?)</MODULE>} $hwh -> module]} {
+##         error "PS7 module not found in $hwh_path"
+##     }
+##     set config [dict create]
+##     set supported [list_property $ps7]
+##     foreach {match key value} [regexp -all -inline {<PARAMETER NAME="(PCW_[^\"]+)" VALUE="([^\"]*)"/>} $module] {
+##         if {[lsearch -exact $supported CONFIG.$key] != -1} {
+##             set value [string map {&lt; < &gt; > &quot; \" &apos; ' &amp; &} $value]
+##             if {![regexp {^PCW_(M_AXI_GP[01]|S_AXI_(HP[0-3]|GP[01]|ACP))_FREQMHZ$} $key] && $key ne "PCW_NUM_F2P_INTR_INPUTS"} {
+##                 dict set config CONFIG.$key $value
+##             }
+##         }
+##     }
+##     if {[dict size $config] < 100} {error "Too few PS7 parameters restored"}
+##     foreach {key value} {PCW_USE_M_AXI_GP0 1 PCW_USE_S_AXI_HP0 1 PCW_IRQ_F2P_INTR 1 PCW_USE_FABRIC_INTERRUPT 1 PCW_EN_RST0_PORT 1} {
+##         if {[lsearch -exact $supported CONFIG.$key] == -1} {error "Missing PS7 option $key"}
+##         dict set config CONFIG.$key $value
+##     }
+##     set_property -dict $config $ps7
+##     foreach key {PCW_USE_M_AXI_GP0 PCW_USE_S_AXI_HP0 PCW_IRQ_F2P_INTR PCW_IRQ_F2P_MODE PCW_EN_RST0_PORT PCW_FPGA_FCLK0_ENABLE PCW_FPGA0_PERIPHERAL_FREQMHZ PCW_CRYSTAL_PERIPHERAL_FREQMHZ PCW_DDR_RAM_HIGHADDR} {
+##         set expected [dict get $config CONFIG.$key]
+##         set actual [get_property CONFIG.$key $ps7]
+##         if {$actual ne $expected} {error "PS7 $key mismatch ($actual vs $expected)"}
+##     }
+## }
+# create_bd_design design_1
+Wrote  : <E:\FPGA\FPGA-project\antbase-FPGA\vivado\prj\runs\dev-20261127-181133-603\project\antbase-pl-dev.srcs\sources_1\bd\design_1\design_1.bd> 
+# proc ip {type instance config} {
+#     set cell [create_bd_cell -type ip -vlnv xilinx.com:ip:$type $instance]
+#     if {[llength $config]} {set_property -dict $config $cell}
+#     return $cell
+# }
+# proc intf {a b} {connect_bd_intf_net [get_bd_intf_pins $a] [get_bd_intf_pins $b]}
+# proc wires {args} {connect_bd_net [get_bd_pins $args]}
+# proc dma {name length} {
+#     ip axi_dma:7.1 $name [list CONFIG.c_include_sg 0 CONFIG.c_micro_dma 0 \
+#         CONFIG.c_sg_length_width $length CONFIG.c_include_mm2s 0 CONFIG.c_include_s2mm 1 \
+#         CONFIG.c_s_axis_s2mm_tdata_width 32 CONFIG.c_m_axi_s2mm_data_width 64 CONFIG.c_s2mm_burst_size 16]
+# }
+# proc interconnect {name slaves masters} {
+#     ip axi_interconnect:2.1 $name [list CONFIG.NUM_SI $slaves CONFIG.NUM_MI $masters]
+# }
+# proc wire_ic {name slaves masters} {
+#     wires ps/FCLK_CLK0 $name/ACLK
+#     wires rst/interconnect_aresetn $name/ARESETN
+#     foreach {prefix count} [list S $slaves M $masters] {
+#         for {set i 0} {$i < $count} {incr i} {
+#             set p [format {%s/%s%02d} $name $prefix $i]
+#             wires ps/FCLK_CLK0 ${p}_ACLK
+#             wires rst/peripheral_aresetn ${p}_ARESETN
+#         }
+#     }
+# }
+# proc map_gp {target offset} {
+#     set ranges [get_bd_addr_segs -of_objects [get_bd_intf_pins $target]]
+#     if {[llength $ranges] != 1} {error "Expected one slave register segment on $target: $ranges"}
+#     assign_bd_address -offset $offset -range 64K -target_address_space [get_bd_addr_spaces ps/Data] $ranges
+# }
+# set ps [ip processing_system7:5.5 ps {}]
+# ps7_apply_repo_params $ps [file join $pl_dir board ps7-baseline.hwh]
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'src_last' has a dependency on the module local parameter or undefined parameter 'LAST_BEAT_NORM'.
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'src_last' has a dependency on the module local parameter or undefined parameter 'LAST_BEAT_SHORT'.
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axis' of definition 'xilinx.com:interface:axis:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axi' of definition 'xilinx.com:interface:aximm:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axis_aresetn' of definition 'xilinx.com:signal:reset:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axi_aresetn' of definition 'xilinx.com:signal:reset:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axis_aclk' of definition 'xilinx.com:signal:clock:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axi_aclk' of definition 'xilinx.com:signal:clock:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axis_aresetn': Added interface parameter 'POLARITY' with value 'ACTIVE_LOW'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_aresetn': Added interface parameter 'POLARITY' with value 'ACTIVE_LOW'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axis_aclk': Added interface parameter 'ASSOCIATED_BUSIF' with value 'm_axis'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_aclk': Added interface parameter 'ASSOCIATED_BUSIF' with value 's_axi'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axis_aclk': Added interface parameter 'ASSOCIATED_RESET' with value 'm_axis_aresetn'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_aclk': Added interface parameter 'ASSOCIATED_RESET' with value 's_axi_aresetn'.
+WARNING: [IP_Flow 19-11770] Clock interface 'm_axis_aclk' has no FREQ_HZ parameter.
+WARNING: [IP_Flow 19-11770] Clock interface 's_axi_aclk' has no FREQ_HZ parameter.
+# set tsrc [create_bd_cell -type module -reference antbase_testsrc tsrc]
+# dma img_dma 20
+# set gp_ports [expr {$full ? 5 : 2}]
+# set hp_ports [expr {$full ? 2 : 1}]
+# interconnect gp 1 $gp_ports
+# interconnect hp $hp_ports 1
+# ip proc_sys_reset:5.0 rst {CONFIG.C_EXT_RESET_HIGH 0}
+CRITICAL WARNING: [BD 41-737] Cannot set the parameter C_EXT_RESET_HIGH on /rst. It is read-only.
+# ip xlconstant:1.1 one {CONFIG.CONST_VAL 1}
+INFO: [BD 5-1043] It is recommended to use inline hdl version xilinx.com:inline_hdl:ilconstant:1.0 for the IP type xilinx.com:ip:xlconstant:1.1 for improved performance and reduced disk space. IPs with VLNV xilinx.com:ip:xlconstant:1.1 may be deprecated in future releases. More information on inline hdl IP is available in UG994 
+# ip xlconstant:1.1 zero {CONFIG.CONST_VAL 0}
+INFO: [BD 5-1043] It is recommended to use inline hdl version xilinx.com:inline_hdl:ilconstant:1.0 for the IP type xilinx.com:ip:xlconstant:1.1 for improved performance and reduced disk space. IPs with VLNV xilinx.com:ip:xlconstant:1.1 may be deprecated in future releases. More information on inline hdl IP is available in UG994 
+# wires ps/FCLK_RESET0_N rst/ext_reset_in
+# wires one/dout rst/dcm_locked
+# wires zero/dout rst/aux_reset_in rst/mb_debug_sys_rst
+# wires ps/FCLK_CLK0 rst/slowest_sync_clk ps/M_AXI_GP0_ACLK ps/S_AXI_HP0_ACLK \
+#     tsrc/s_axi_aclk tsrc/m_axis_aclk img_dma/s_axi_lite_aclk img_dma/m_axi_s2mm_aclk
+# wires rst/peripheral_aresetn tsrc/s_axi_aresetn tsrc/m_axis_aresetn img_dma/axi_resetn
+# wire_ic gp 1 $gp_ports
+# wire_ic hp $hp_ports 1
+# intf ps/M_AXI_GP0 gp/S00_AXI
+# intf gp/M00_AXI tsrc/S_AXI
+# intf gp/M01_AXI img_dma/S_AXI_LITE
+# intf tsrc/M_AXIS img_dma/S_AXIS_S2MM
+# intf img_dma/M_AXI_S2MM hp/S00_AXI
+# intf hp/M00_AXI ps/S_AXI_HP0
+# map_gp tsrc/S_AXI 0x43C00000
+Slave segment '/tsrc/s_axi/reg0' is being assigned into address space '/ps/Data' at <0x43C0_0000 [ 64K ]>.
+# map_gp img_dma/S_AXI_LITE 0x40400000
+Slave segment '/img_dma/S_AXI_LITE/Reg' is being assigned into address space '/ps/Data' at <0x4040_0000 [ 64K ]>.
+# if {$full} {
+#     source [file join $script_dir add_dev_bd.tcl]
+# } else {
+#     wires img_dma/s2mm_introut ps/IRQ_F2P
+# }
+## dma cost_dma 24
+## ip axi_gpio:2.0 dev_gpio {CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH 32 CONFIG.C_ALL_OUTPUTS 1 CONFIG.C_GPIO2_WIDTH 32 CONFIG.C_ALL_INPUTS_2 1 CONFIG.C_DOUT_DEFAULT 0x00008000}
+## ip axi_gpio:2.0 motor_gpio {CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH 32 CONFIG.C_ALL_OUTPUTS 1 CONFIG.C_GPIO2_WIDTH 16 CONFIG.C_ALL_OUTPUTS_2 1}
+## ip xlconcat:2.1 fabric_irq {CONFIG.NUM_PORTS 2}
+INFO: [BD 5-1043] It is recommended to use inline hdl version xilinx.com:inline_hdl:ilconcat:1.0 for the IP type xilinx.com:ip:xlconcat:2.1 for improved performance and reduced disk space. IPs with VLNV xilinx.com:ip:xlconcat:2.1 may be deprecated in future releases. More information on inline hdl IP is available in UG994 
+## create_bd_cell -type module -reference antbase_dev dev
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axis' of definition 'xilinx.com:interface:axis:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'rst_n' of definition 'xilinx.com:signal:reset:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'clk' of definition 'xilinx.com:signal:clock:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-4728] Bus Interface 'rst_n': Added interface parameter 'POLARITY' with value 'ACTIVE_LOW'.
+INFO: [IP_Flow 19-4728] Bus Interface 'clk': Added interface parameter 'ASSOCIATED_BUSIF' with value 'm_axis'.
+INFO: [IP_Flow 19-818] Not transferring value dependency attribute "((spirit:decode(id('MODELPARAM_VALUE.WIDTH')) <= 1) ? 1 : spirit:ceil(spirit:log(2,spirit:decode(id('MODELPARAM_VALUE.WIDTH')))))" into user parameter "X_BITS".
+INFO: [IP_Flow 19-818] Not transferring value dependency attribute "((spirit:decode(id('MODELPARAM_VALUE.HEIGHT')) <= 1) ? 1 : spirit:ceil(spirit:log(2,spirit:decode(id('MODELPARAM_VALUE.HEIGHT')))))" into user parameter "Y_BITS".
+WARNING: [IP_Flow 19-11770] Clock interface 'clk' has no FREQ_HZ parameter.
+## wires ps/FCLK_CLK0 dev/clk dev_gpio/s_axi_aclk motor_gpio/s_axi_aclk cost_dma/s_axi_lite_aclk cost_dma/m_axi_s2mm_aclk
+## wires rst/peripheral_aresetn dev/rst_n dev_gpio/s_axi_aresetn motor_gpio/s_axi_aresetn cost_dma/axi_resetn
+## wires dev_gpio/gpio_io_o dev/control
+WARNING: [BD 41-1306] The connection to interface pin </dev_gpio/gpio_io_o> is being overridden by the user with net <dev_gpio_gpio_io_o>. This pin will not be connected as a part of interface connection <GPIO>, and might not recreate the connectivity as expected using the writ_bd_tcl command.
+## wires dev/status dev_gpio/gpio2_io_i
+WARNING: [BD 41-1306] The connection to interface pin </dev_gpio/gpio2_io_i> is being overridden by the user with net <dev_status>. This pin will not be connected as a part of interface connection <GPIO2>, and might not recreate the connectivity as expected using the writ_bd_tcl command.
+## wires motor_gpio/gpio_io_o dev/motor_period
+WARNING: [BD 41-1306] The connection to interface pin </motor_gpio/gpio_io_o> is being overridden by the user with net <motor_gpio_gpio_io_o>. This pin will not be connected as a part of interface connection <GPIO>, and might not recreate the connectivity as expected using the writ_bd_tcl command.
+## wires motor_gpio/gpio2_io_o dev/motor_steps
+WARNING: [BD 41-1306] The connection to interface pin </motor_gpio/gpio2_io_o> is being overridden by the user with net <motor_gpio_gpio2_io_o>. This pin will not be connected as a part of interface connection <GPIO2>, and might not recreate the connectivity as expected using the writ_bd_tcl command.
+## intf gp/M02_AXI cost_dma/S_AXI_LITE
+## intf gp/M03_AXI dev_gpio/S_AXI
+## intf gp/M04_AXI motor_gpio/S_AXI
+## intf dev/M_AXIS cost_dma/S_AXIS_S2MM
+## intf cost_dma/M_AXI_S2MM hp/S01_AXI
+## wires img_dma/s2mm_introut fabric_irq/In0
+## wires cost_dma/s2mm_introut fabric_irq/In1
+## wires fabric_irq/dout ps/IRQ_F2P
+## map_gp cost_dma/S_AXI_LITE 0x40410000
+Slave segment '/cost_dma/S_AXI_LITE/Reg' is being assigned into address space '/ps/Data' at <0x4041_0000 [ 64K ]>.
+## map_gp dev_gpio/S_AXI 0x41200000
+Slave segment '/dev_gpio/S_AXI/Reg' is being assigned into address space '/ps/Data' at <0x4120_0000 [ 64K ]>.
+## map_gp motor_gpio/S_AXI 0x41210000
+Slave segment '/motor_gpio/S_AXI/Reg' is being assigned into address space '/ps/Data' at <0x4121_0000 [ 64K ]>.
+# assign_bd_address
+INFO: [BD 41-3093] Triggering Legacy Auto Assign Algorithm
+Slave segment '/ps/S_AXI_HP0/HP0_DDR_LOWOCM' is being assigned into address space '/cost_dma/Data_S2MM' at <0x0000_0000 [ 512M ]>.
+Slave segment '/ps/S_AXI_HP0/HP0_DDR_LOWOCM' is being assigned into address space '/img_dma/Data_S2MM' at <0x0000_0000 [ 512M ]>.
+# make_bd_intf_pins_external [get_bd_intf_pins {ps/DDR ps/FIXED_IO}]
+# set_property name DDR [get_bd_intf_ports DDR_0]
+# set_property name FIXED_IO [get_bd_intf_ports FIXED_IO_0]
+# validate_bd_design
+WARNING: [BD 41-702] Propagation TCL tries to overwrite USER strength parameter C_M_AXI_S2MM_DATA_WIDTH(64) on '/img_dma' with propagated value(32). Command ignored
+WARNING: [BD 41-702] Propagation TCL tries to overwrite USER strength parameter C_M_AXI_S2MM_DATA_WIDTH(64) on '/cost_dma' with propagated value(32). Command ignored
+# save_bd_design
+Wrote  : <E:\FPGA\FPGA-project\antbase-FPGA\vivado\prj\runs\dev-20261127-181133-603\project\antbase-pl-dev.srcs\sources_1\bd\design_1\design_1.bd> 
+# set bd [get_files design_1.bd]
+INFO: [BD 41-1662] The design 'design_1.bd' is already validated. Therefore parameter propagation will not be re-run.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/hp/m00_couplers/auto_pc/m_axi_bid'(1) to pin: '/hp/m00_couplers/M_AXI_bid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/hp/m00_couplers/auto_pc/m_axi_rid'(1) to pin: '/hp/m00_couplers/M_AXI_rid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_WID'(6) to pin: '/hp/M00_AXI_wid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_ARID'(6) to pin: '/hp/M00_AXI_arid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_AWID'(6) to pin: '/hp/M00_AXI_awid'(1) - Only lower order bits will be connected.
+Verilog Output written to : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/synth/design_1.v
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/hp/m00_couplers/auto_pc/m_axi_bid'(1) to pin: '/hp/m00_couplers/M_AXI_bid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/hp/m00_couplers/auto_pc/m_axi_rid'(1) to pin: '/hp/m00_couplers/M_AXI_rid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_WID'(6) to pin: '/hp/M00_AXI_wid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_ARID'(6) to pin: '/hp/M00_AXI_arid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_AWID'(6) to pin: '/hp/M00_AXI_awid'(1) - Only lower order bits will be connected.
+Verilog Output written to : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/sim/design_1.v
+Verilog Output written to : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/hdl/design_1_wrapper.v
+# set wrappers [make_wrapper -files $bd -top]
+# add_files -norecurse $wrappers
+# set_property top design_1_wrapper [get_filesets sources_1]
+# update_compile_order -fileset sources_1
+# launch_runs impl_1 -to_step write_bitstream -jobs 4
+INFO: [BD 41-1662] The design 'design_1.bd' is already validated. Therefore parameter propagation will not be re-run.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/hp/m00_couplers/auto_pc/m_axi_bid'(1) to pin: '/hp/m00_couplers/M_AXI_bid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/hp/m00_couplers/auto_pc/m_axi_rid'(1) to pin: '/hp/m00_couplers/M_AXI_rid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_WID'(6) to pin: '/hp/M00_AXI_wid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_ARID'(6) to pin: '/hp/M00_AXI_arid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_AWID'(6) to pin: '/hp/M00_AXI_awid'(1) - Only lower order bits will be connected.
+Verilog Output written to : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/synth/design_1.v
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/hp/m00_couplers/auto_pc/m_axi_bid'(1) to pin: '/hp/m00_couplers/M_AXI_bid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/hp/m00_couplers/auto_pc/m_axi_rid'(1) to pin: '/hp/m00_couplers/M_AXI_rid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_WID'(6) to pin: '/hp/M00_AXI_wid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_ARID'(6) to pin: '/hp/M00_AXI_arid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps/S_AXI_HP0_AWID'(6) to pin: '/hp/M00_AXI_awid'(1) - Only lower order bits will be connected.
+Verilog Output written to : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/sim/design_1.v
+Verilog Output written to : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/hdl/design_1_wrapper.v
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'M_AXI_GP0'. A default connection has been created.
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'S_AXI_HP0'. A default connection has been created.
+INFO: [BD 41-1029] Generation completed for the IP Integrator block ps .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block tsrc .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block img_dma .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block gp/xbar .
+WARNING: [IP_Flow 19-4994] Overwriting existing constraint file 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_gp_imp_auto_pc_0/design_1_gp_imp_auto_pc_0_ooc.xdc'
+INFO: [BD 41-1029] Generation completed for the IP Integrator block gp/s00_couplers/auto_pc .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block hp/xbar .
+WARNING: [IP_Flow 19-4994] Overwriting existing constraint file 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_hp_imp_auto_pc_0/design_1_hp_imp_auto_pc_0_ooc.xdc'
+INFO: [BD 41-1029] Generation completed for the IP Integrator block hp/m00_couplers/auto_pc .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block rst .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block one .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block zero .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block cost_dma .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block dev_gpio .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block motor_gpio .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block fabric_irq .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block dev .
+Exporting to file E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/hw_handoff/design_1.hwh
+Generated Hardware Definition File E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/synth/design_1.hwdef
+INFO: [IP_Flow 19-6930] IPCACHE: runCacheChecks() number of threads = 8
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_cost_dma_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_dev_gpio_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_gp_imp_auto_pc_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_gp_imp_xbar_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_hp_imp_auto_pc_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_hp_imp_xbar_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_img_dma_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_motor_gpio_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP design_1_rst_0
+INFO: [IP_Flow 19-8020] IPCACHE: runCacheChecks() calling threadPool finishWork()
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_cost_dma_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_dev_gpio_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_gp_imp_auto_pc_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_gp_imp_xbar_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_hp_imp_xbar_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_hp_imp_auto_pc_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_img_dma_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_motor_gpio_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_rst_0
+
+[Fri Nov 27 18:12:43 2026] Launched design_1_gp_imp_auto_pc_0_synth_1, design_1_tsrc_0_synth_1, design_1_img_dma_0_synth_1, design_1_ps_0_synth_1, design_1_gp_imp_xbar_0_synth_1, design_1_hp_imp_xbar_0_synth_1, design_1_motor_gpio_0_synth_1, design_1_dev_gpio_0_synth_1, design_1_hp_imp_auto_pc_0_synth_1, design_1_rst_0_synth_1, design_1_cost_dma_0_synth_1, design_1_dev_0_synth_1, synth_1...
+Run output will be captured here:
+design_1_gp_imp_auto_pc_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_gp_imp_auto_pc_0_synth_1/runme.log
+design_1_tsrc_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_tsrc_0_synth_1/runme.log
+design_1_img_dma_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_img_dma_0_synth_1/runme.log
+design_1_ps_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_ps_0_synth_1/runme.log
+design_1_gp_imp_xbar_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_gp_imp_xbar_0_synth_1/runme.log
+design_1_hp_imp_xbar_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_hp_imp_xbar_0_synth_1/runme.log
+design_1_motor_gpio_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_motor_gpio_0_synth_1/runme.log
+design_1_dev_gpio_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_dev_gpio_0_synth_1/runme.log
+design_1_hp_imp_auto_pc_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_hp_imp_auto_pc_0_synth_1/runme.log
+design_1_rst_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_rst_0_synth_1/runme.log
+design_1_cost_dma_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_cost_dma_0_synth_1/runme.log
+design_1_dev_0_synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/design_1_dev_0_synth_1/runme.log
+synth_1: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/synth_1/runme.log
+[Fri Nov 27 18:12:43 2026] Launched impl_1...
+Run output will be captured here: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/impl_1/runme.log
+launch_runs: Time (s): cpu = 00:00:27 ; elapsed = 00:00:35 . Memory (MB): peak = 553.000 ; gain = 37.203
+# wait_on_run impl_1
+[Fri Nov 27 18:12:43 2026] Waiting for impl_1 to finish...
+
+*** Running vivado
+    with args -log design_1_wrapper.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source design_1_wrapper.tcl -notrace
+
+
+
+****** Vivado v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Fri Nov 27 18:17:21 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source design_1_wrapper.tcl -notrace
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'E:/Xilinx/Vivado/Vivado/2024.2/data/ip'.
+Command: link_design -top design_1_wrapper -part xc7z010clg400-1
+Design is defaulting to srcset: sources_1
+Design is defaulting to constrset: constrs_1
+INFO: [Device 21-403] Loading part xc7z010clg400-1
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_cost_dma_0/design_1_cost_dma_0.dcp' for cell 'design_1_i/cost_dma'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_dev_0/design_1_dev_0.dcp' for cell 'design_1_i/dev'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_dev_gpio_0/design_1_dev_gpio_0.dcp' for cell 'design_1_i/dev_gpio'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_img_dma_0/design_1_img_dma_0.dcp' for cell 'design_1_i/img_dma'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_motor_gpio_0/design_1_motor_gpio_0.dcp' for cell 'design_1_i/motor_gpio'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_ps_0/design_1_ps_0.dcp' for cell 'design_1_i/ps'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_rst_0/design_1_rst_0.dcp' for cell 'design_1_i/rst'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_tsrc_0/design_1_tsrc_0.dcp' for cell 'design_1_i/tsrc'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_gp_imp_xbar_0/design_1_gp_imp_xbar_0.dcp' for cell 'design_1_i/gp/xbar'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_gp_imp_auto_pc_0/design_1_gp_imp_auto_pc_0.dcp' for cell 'design_1_i/gp/s00_couplers/auto_pc'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_hp_imp_xbar_0/design_1_hp_imp_xbar_0.dcp' for cell 'design_1_i/hp/xbar'
+INFO: [Project 1-454] Reading design checkpoint 'e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_hp_imp_auto_pc_0/design_1_hp_imp_auto_pc_0.dcp' for cell 'design_1_i/hp/m00_couplers/auto_pc'
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.400 . Memory (MB): peak = 597.812 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 307 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2024.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_ps_0/design_1_ps_0.xdc] for cell 'design_1_i/ps/inst'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_ps_0/design_1_ps_0.xdc] for cell 'design_1_i/ps/inst'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_img_dma_0/design_1_img_dma_0.xdc] for cell 'design_1_i/img_dma/U0'
+WARNING: [Vivado_Tcl 4-921] Waiver ID 'CDC-1' -to list should not be empty. [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_img_dma_0/design_1_img_dma_0.xdc:52]
+WARNING: [Vivado_Tcl 4-921] Waiver ID 'CDC-1' -to list should not be empty. [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_img_dma_0/design_1_img_dma_0.xdc:56]
+WARNING: [Vivado_Tcl 4-919] Waiver ID 'CDC-1' -from list should not be empty. [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_img_dma_0/design_1_img_dma_0.xdc:61]
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_img_dma_0/design_1_img_dma_0.xdc] for cell 'design_1_i/img_dma/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_rst_0/design_1_rst_0_board.xdc] for cell 'design_1_i/rst/U0'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_rst_0/design_1_rst_0_board.xdc] for cell 'design_1_i/rst/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_rst_0/design_1_rst_0.xdc] for cell 'design_1_i/rst/U0'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_rst_0/design_1_rst_0.xdc] for cell 'design_1_i/rst/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_cost_dma_0/design_1_cost_dma_0.xdc] for cell 'design_1_i/cost_dma/U0'
+WARNING: [Vivado_Tcl 4-921] Waiver ID 'CDC-1' -to list should not be empty. [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_cost_dma_0/design_1_cost_dma_0.xdc:52]
+WARNING: [Vivado_Tcl 4-921] Waiver ID 'CDC-1' -to list should not be empty. [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_cost_dma_0/design_1_cost_dma_0.xdc:56]
+WARNING: [Vivado_Tcl 4-919] Waiver ID 'CDC-1' -from list should not be empty. [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_cost_dma_0/design_1_cost_dma_0.xdc:61]
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_cost_dma_0/design_1_cost_dma_0.xdc] for cell 'design_1_i/cost_dma/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_dev_gpio_0/design_1_dev_gpio_0_board.xdc] for cell 'design_1_i/dev_gpio/U0'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_dev_gpio_0/design_1_dev_gpio_0_board.xdc] for cell 'design_1_i/dev_gpio/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_dev_gpio_0/design_1_dev_gpio_0.xdc] for cell 'design_1_i/dev_gpio/U0'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_dev_gpio_0/design_1_dev_gpio_0.xdc] for cell 'design_1_i/dev_gpio/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_motor_gpio_0/design_1_motor_gpio_0_board.xdc] for cell 'design_1_i/motor_gpio/U0'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_motor_gpio_0/design_1_motor_gpio_0_board.xdc] for cell 'design_1_i/motor_gpio/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_motor_gpio_0/design_1_motor_gpio_0.xdc] for cell 'design_1_i/motor_gpio/U0'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_motor_gpio_0/design_1_motor_gpio_0.xdc] for cell 'design_1_i/motor_gpio/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_img_dma_0/design_1_img_dma_0_clocks.xdc] for cell 'design_1_i/img_dma/U0'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_img_dma_0/design_1_img_dma_0_clocks.xdc] for cell 'design_1_i/img_dma/U0'
+Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_cost_dma_0/design_1_cost_dma_0_clocks.xdc] for cell 'design_1_i/cost_dma/U0'
+Finished Parsing XDC File [e:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.gen/sources_1/bd/design_1/ip/design_1_cost_dma_0/design_1_cost_dma_0_clocks.xdc] for cell 'design_1_i/cost_dma/U0'
+INFO: [Project 1-1714] 7 XPM XDC files have been applied to the design.
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 1297.570 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 31 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 30 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+
+23 Infos, 6 Warnings, 0 Critical Warnings and 0 Errors encountered.
+link_design completed successfully
+link_design: Time (s): cpu = 00:00:16 ; elapsed = 00:00:17 . Memory (MB): peak = 1297.570 ; gain = 963.621
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z010'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z010'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1297.570 ; gain = 0.000
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Cache Timing Information Task | Checksum: 10a92ecfb
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.686 . Memory (MB): peak = 1297.570 ; gain = 0.000
+
+Starting Logic Optimization Task
+
+Phase 1 Initialization
+
+Phase 1.1 Core Generation And Design Setup
+Phase 1.1 Core Generation And Design Setup | Checksum: 10a92ecfb
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.021 . Memory (MB): peak = 1679.109 ; gain = 0.000
+
+Phase 1.2 Setup Constraints And Sort Netlist
+Phase 1.2 Setup Constraints And Sort Netlist | Checksum: 10a92ecfb
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.034 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Phase 1 Initialization | Checksum: 10a92ecfb
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.038 . Memory (MB): peak = 1679.109 ; gain = 0.000
+
+Phase 2 Timer Update And Timing Data Collection
+
+Phase 2.1 Timer Update
+Phase 2.1 Timer Update | Checksum: 10a92ecfb
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.318 . Memory (MB): peak = 1679.109 ; gain = 0.000
+
+Phase 2.2 Timing Data Collection
+Phase 2.2 Timing Data Collection | Checksum: 10a92ecfb
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.354 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Phase 2 Timer Update And Timing Data Collection | Checksum: 10a92ecfb
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.357 . Memory (MB): peak = 1679.109 ; gain = 0.000
+
+Phase 3 Retarget
+INFO: [Opt 31-1851] Number of loadless carry chains removed were: 0
+INFO: [Opt 31-1834] Total Chains To Be Transformed Were: 0 AND Number of Transformed insts Created are: 0
+INFO: [Opt 31-1566] Pulled 25 inverters resulting in an inversion of 177 pins
+INFO: [Opt 31-138] Pushed 8 inverter(s) to 15 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 3 Retarget | Checksum: 1d9b11f69
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.759 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Retarget | Checksum: 1d9b11f69
+INFO: [Opt 31-389] Phase Retarget created 23 cells and removed 172 cells
+INFO: [Opt 31-1021] In phase Retarget, 27 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 4 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 4 Constant propagation | Checksum: 226a34a27
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.926 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Constant propagation | Checksum: 226a34a27
+INFO: [Opt 31-389] Phase Constant propagation created 27 cells and removed 332 cells
+INFO: [Opt 31-1021] In phase Constant propagation, 28 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 5 Sweep
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 1679.109 ; gain = 0.000
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Phase 5 Sweep | Checksum: 188e5e62a
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Sweep | Checksum: 188e5e62a
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 120 cells
+INFO: [Opt 31-1021] In phase Sweep, 100 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 6 BUFG optimization
+Phase 6 BUFG optimization | Checksum: 188e5e62a
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1679.109 ; gain = 0.000
+BUFG optimization | Checksum: 188e5e62a
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 7 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 7 Shift Register Optimization | Checksum: 188e5e62a
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Shift Register Optimization | Checksum: 188e5e62a
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 8 Post Processing Netlist
+Phase 8 Post Processing Netlist | Checksum: 1ae8baffc
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Post Processing Netlist | Checksum: 1ae8baffc
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+INFO: [Opt 31-1021] In phase Post Processing Netlist, 33 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 9 Finalization
+
+Phase 9.1 Finalizing Design Cores and Updating Shapes
+Phase 9.1 Finalizing Design Cores and Updating Shapes | Checksum: 1d9ce0d5d
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1679.109 ; gain = 0.000
+
+Phase 9.2 Verifying Netlist Connectivity
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.035 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Phase 9.2 Verifying Netlist Connectivity | Checksum: 1d9ce0d5d
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Phase 9 Finalization | Checksum: 1d9ce0d5d
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1679.109 ; gain = 0.000
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |              23  |             172  |                                             27  |
+|  Constant propagation         |              27  |             332  |                                             28  |
+|  Sweep                        |               0  |             120  |                                            100  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                             33  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+Ending Logic Optimization Task | Checksum: 1d9ce0d5d
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1679.109 ; gain = 0.000
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 14 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 4 WE to EN ports
+Number of BRAM Ports augmented: 9 newly gated: 4 Total Ports: 28
+Ending PowerOpt Patch Enables Task | Checksum: 190a4d279
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.110 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 190a4d279
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:03 . Memory (MB): peak = 1829.551 ; gain = 150.441
+
+Starting Final Cleanup Task
+
+Starting Logic Optimization Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Logic Optimization Task | Checksum: 1860f5c3f
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Ending Final Cleanup Task | Checksum: 1860f5c3f
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 1860f5c3f
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.018 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+55 Infos, 6 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:00:21 ; elapsed = 00:00:17 . Memory (MB): peak = 1829.551 ; gain = 531.980
+INFO: [Vivado 12-24828] Executing command : report_drc -file design_1_wrapper_drc_opted.rpt -pb design_1_wrapper_drc_opted.pb -rpx design_1_wrapper_drc_opted.rpx
+Command: report_drc -file design_1_wrapper_drc_opted.rpt -pb design_1_wrapper_drc_opted.pb -rpx design_1_wrapper_drc_opted.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/impl_1/design_1_wrapper_drc_opted.rpt.
+report_drc completed successfully
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Wrote PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.024 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.033 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.049 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.013 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.103 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/impl_1/design_1_wrapper_opt.dcp' has been generated.
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z010'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z010'
+INFO: [Common 17-83] Releasing license: Implementation
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 2 CPUs
+
+Starting Placer Task
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 123c477b8
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.013 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: fdced49b
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 29c3bb072
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:04 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 29c3bb072
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:04 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 1 Placer Initialization | Checksum: 29c3bb072
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:04 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+Phase 2.1 Floorplanning | Checksum: 2483812bc
+
+Time (s): cpu = 00:00:07 ; elapsed = 00:00:05 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: 1eb15529c
+
+Time (s): cpu = 00:00:08 ; elapsed = 00:00:05 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: 1eb15529c
+
+Time (s): cpu = 00:00:08 ; elapsed = 00:00:06 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 2.4 Global Place Phase1
+Phase 2.4 Global Place Phase1 | Checksum: 1f746a38d
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:11 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 2.5 Global Place Phase2
+
+Phase 2.5.1 UpdateTiming Before Physical Synthesis
+Phase 2.5.1 UpdateTiming Before Physical Synthesis | Checksum: 1f746a38d
+
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:11 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 2.5.2 Physical Synthesis In Placer
+INFO: [Physopt 32-1035] Found 0 LUTNM shape to break, 570 LUT instances to create LUTNM shape
+INFO: [Physopt 32-1044] Break lutnm for timing: one critical 0, two critical 0, total 0, new lutff created 0
+INFO: [Physopt 32-1138] End 1 Pass. Optimized 202 nets or LUTs. Breaked 0 LUT, combined 202 existing LUTs and moved 0 existing LUT
+INFO: [Physopt 32-65] No nets found for high-fanout optimization.
+INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-670] No setup violation found.  DSP Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  Shift Register to Pipeline Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  Shift Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  BRAM Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  URAM Register Optimization was not performed.
+INFO: [Physopt 32-949] No candidate nets found for dynamic/static region interface net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |            0  |            202  |                   202  |           0  |           1  |  00:00:00  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Very High Fanout                                 |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |            0  |            202  |                   202  |           0  |           4  |  00:00:00  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.5.2 Physical Synthesis In Placer | Checksum: 2313ad89e
+
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:12 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 2.5 Global Place Phase2 | Checksum: 30eebe9b2
+
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:13 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 2 Global Placement | Checksum: 30eebe9b2
+
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:13 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 2c13954d8
+
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:13 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 2115bc670
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:15 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 3.3 Area Swap Optimization
+Phase 3.3 Area Swap Optimization | Checksum: 1f5e3be45
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:15 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 3.4 Pipeline Register Optimization
+Phase 3.4 Pipeline Register Optimization | Checksum: 17437bdc7
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:15 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 3.5 Small Shape Detail Placement
+Phase 3.5 Small Shape Detail Placement | Checksum: 20f681d78
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:18 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 3.6 Re-assign LUT pins
+Phase 3.6 Re-assign LUT pins | Checksum: 209ff0a90
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:18 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 3.7 Pipeline Register Optimization
+Phase 3.7 Pipeline Register Optimization | Checksum: 2262ff1d8
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:18 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 2262ff1d8
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:19 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 1fe1270ee
+
+Phase 4.1.1.1 BUFG Insertion
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 2 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=9.628 | TNS=0.000 |
+Phase 1 Physical Synthesis Initialization | Checksum: 1b00084e2
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.375 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Place 46-56] BUFG insertion identified 0 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to netlist editing failed: 0.
+Ending Physical Synthesis Task | Checksum: 1c554a284
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.446 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 4.1.1.1 BUFG Insertion | Checksum: 1fe1270ee
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 4.1.1.2 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=9.628. For the most accurate timing information please run report_timing.
+Phase 4.1.1.2 Post Placement Timing Optimization | Checksum: 1a166cdf5
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 4.1 Post Commit Optimization | Checksum: 1a166cdf5
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 1a166cdf5
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ____________________________________________________
+|           | Global Congestion | Short Congestion  |
+| Direction | Region Size       | Region Size       |
+|___________|___________________|___________________|
+|      North|                1x1|                2x2|
+|___________|___________________|___________________|
+|      South|                1x1|                1x1|
+|___________|___________________|___________________|
+|       East|                1x1|                1x1|
+|___________|___________________|___________________|
+|       West|                1x1|                1x1|
+|___________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: 1a166cdf5
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 4.3 Placer Reporting | Checksum: 1a166cdf5
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1829.551 ; gain = 0.000
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 1802490d1
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Ending Placer Task | Checksum: 141c780d9
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:22 . Memory (MB): peak = 1829.551 ; gain = 0.000
+90 Infos, 6 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:00:34 ; elapsed = 00:00:24 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Vivado 12-24838] Running report commands "report_control_sets, report_io, report_utilization" in parallel.
+Running report generation with 2 threads.
+INFO: [Vivado 12-24828] Executing command : report_io -file design_1_wrapper_io_placed.rpt
+report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.075 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_control_sets -verbose -file design_1_wrapper_control_sets_placed.rpt
+report_control_sets: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.043 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_utilization -file design_1_wrapper_utilization_placed.rpt -pb design_1_wrapper_utilization_placed.pb
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.047 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote PlaceDB: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.804 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.036 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.017 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.047 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:03 ; elapsed = 00:00:00.925 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/impl_1/design_1_wrapper_placed.dcp' has been generated.
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z010'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z010'
+
+Starting Initial Update Timing Task
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Vivado_Tcl 4-2279] Estimated Timing Summary | WNS= 9.628 | TNS= 0.000 | 
+INFO: [Vivado_Tcl 4-383] Design worst setup slack (WNS) is greater than or equal to 0.000 ns. All physical synthesis setup optimizations will be skipped.
+INFO: [Vivado_Tcl 4-232] No setup violation found. The netlist was not modified.
+INFO: [Common 17-83] Releasing license: Implementation
+101 Infos, 6 Warnings, 0 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.044 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote PlaceDB: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.749 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.035 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.015 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.014 . Memory (MB): peak = 1829.551 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.831 . Memory (MB): peak = 1829.551 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/impl_1/design_1_wrapper_physopt.dcp' has been generated.
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z010'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z010'
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: 46c47968 ConstDB: 0 ShapeSum: 916ab046 RouteDB: 6998572b
+Post Restoration Checksum: NetGraph: b1d1bafb | NumContArr: e115b113 | Constraints: c2a8fa9d | Timing: c2a8fa9d
+Phase 1 Build RT Design | Checksum: 318396148
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:13 . Memory (MB): peak = 1850.242 ; gain = 20.691
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 318396148
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:13 . Memory (MB): peak = 1850.242 ; gain = 20.691
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 318396148
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:13 . Memory (MB): peak = 1850.242 ; gain = 20.691
+ Number of Nodes with overlaps = 0
+
+Phase 2.3 Update Timing
+Phase 2.3 Update Timing | Checksum: 2208041de
+
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:16 . Memory (MB): peak = 1888.594 ; gain = 59.043
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=9.698  | TNS=0.000  | WHS=-0.358 | THS=-186.255|
+
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 10373
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 10373
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 2ef1a5b64
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:17 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 3 Global Routing
+Phase 3 Global Routing | Checksum: 2ef1a5b64
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:17 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 4 Initial Routing
+
+Phase 4.1 Initial Net Routing Pass
+Phase 4.1 Initial Net Routing Pass | Checksum: 278fe2a00
+
+Time (s): cpu = 00:00:23 ; elapsed = 00:00:18 . Memory (MB): peak = 1904.660 ; gain = 75.109
+Phase 4 Initial Routing | Checksum: 278fe2a00
+
+Time (s): cpu = 00:00:24 ; elapsed = 00:00:18 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 5 Rip-up And Reroute
+
+Phase 5.1 Global Iteration 0
+ Number of Nodes with overlaps = 586
+ Number of Nodes with overlaps = 11
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=9.344  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 5.1 Global Iteration 0 | Checksum: 1464eaf71
+
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 5.2 Global Iteration 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=9.344  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 5.2 Global Iteration 1 | Checksum: 314c63f21
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:22 . Memory (MB): peak = 1904.660 ; gain = 75.109
+Phase 5 Rip-up And Reroute | Checksum: 314c63f21
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:22 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 6 Delay and Skew Optimization
+
+Phase 6.1 Delay CleanUp
+
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 30c442df4
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:22 . Memory (MB): peak = 1904.660 ; gain = 75.109
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=9.357  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 6.1 Delay CleanUp | Checksum: 30c442df4
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:22 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 6.2 Clock Skew Optimization
+Phase 6.2 Clock Skew Optimization | Checksum: 30c442df4
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:22 . Memory (MB): peak = 1904.660 ; gain = 75.109
+Phase 6 Delay and Skew Optimization | Checksum: 30c442df4
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:22 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 7 Post Hold Fix
+
+Phase 7.1 Hold Fix Iter
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=9.357  | TNS=0.000  | WHS=0.020  | THS=0.000  |
+
+Phase 7.1 Hold Fix Iter | Checksum: 2a23a7e8e
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:23 . Memory (MB): peak = 1904.660 ; gain = 75.109
+Phase 7 Post Hold Fix | Checksum: 2a23a7e8e
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:23 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 8 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 4.36233 %
+  Global Horizontal Routing Utilization  = 5.98621 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 8 Route finalize | Checksum: 2a23a7e8e
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:23 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 9 Verifying routed nets
+
+ Verification completed successfully
+Phase 9 Verifying routed nets | Checksum: 2a23a7e8e
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:23 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 10 Depositing Routes
+Phase 10 Depositing Routes | Checksum: 2344a1571
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:24 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 11 Post Process Routing
+Phase 11 Post Process Routing | Checksum: 2344a1571
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:24 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Phase 12 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=9.357  | TNS=0.000  | WHS=0.020  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 12 Post Router Timing | Checksum: 2344a1571
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:24 . Memory (MB): peak = 1904.660 ; gain = 75.109
+Total Elapsed time in route_design: 23.672 secs
+
+Phase 13 Post-Route Event Processing
+Phase 13 Post-Route Event Processing | Checksum: 1393af0d5
+
+Time (s): cpu = 00:00:32 ; elapsed = 00:00:24 . Memory (MB): peak = 1904.660 ; gain = 75.109
+INFO: [Route 35-16] Router Completed Successfully
+Ending Routing Task | Checksum: 1393af0d5
+
+Time (s): cpu = 00:00:32 ; elapsed = 00:00:24 . Memory (MB): peak = 1904.660 ; gain = 75.109
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+114 Infos, 6 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:00:32 ; elapsed = 00:00:24 . Memory (MB): peak = 1904.660 ; gain = 75.109
+INFO: [Vivado 12-24828] Executing command : report_drc -file design_1_wrapper_drc_routed.rpt -pb design_1_wrapper_drc_routed.pb -rpx design_1_wrapper_drc_routed.rpx
+Command: report_drc -file design_1_wrapper_drc_routed.rpt -pb design_1_wrapper_drc_routed.pb -rpx design_1_wrapper_drc_routed.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/impl_1/design_1_wrapper_drc_routed.rpt.
+report_drc completed successfully
+INFO: [Vivado 12-24828] Executing command : report_methodology -file design_1_wrapper_methodology_drc_routed.rpt -pb design_1_wrapper_methodology_drc_routed.pb -rpx design_1_wrapper_methodology_drc_routed.rpx
+Command: report_methodology -file design_1_wrapper_methodology_drc_routed.rpt -pb design_1_wrapper_methodology_drc_routed.pb -rpx design_1_wrapper_methodology_drc_routed.rpx
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-133] Running Methodology with 2 threads
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/impl_1/design_1_wrapper_methodology_drc_routed.rpt.
+report_methodology completed successfully
+report_methodology: Time (s): cpu = 00:00:11 ; elapsed = 00:00:06 . Memory (MB): peak = 1981.258 ; gain = 26.863
+INFO: [Vivado 12-24828] Executing command : report_timing_summary -max_paths 10 -report_unconstrained -file design_1_wrapper_timing_summary_routed.rpt -pb design_1_wrapper_timing_summary_routed.pb -rpx design_1_wrapper_timing_summary_routed.rpx -warn_on_violation 
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+INFO: [Vivado 12-24838] Running report commands "report_incremental_reuse, report_route_status" in parallel.
+Running report generation with 2 threads.
+INFO: [Vivado 12-24828] Executing command : report_incremental_reuse -file design_1_wrapper_incremental_reuse_routed.rpt
+INFO: [Vivado_Tcl 4-1062] Incremental flow is disabled. No incremental reuse Info to report.
+INFO: [Vivado 12-24828] Executing command : report_route_status -file design_1_wrapper_route_status.rpt -pb design_1_wrapper_route_status.pb
+INFO: [Vivado 12-24828] Executing command : report_power -file design_1_wrapper_power_routed.rpt -pb design_1_wrapper_power_summary_routed.pb -rpx design_1_wrapper_power_routed.rpx
+Command: report_power -file design_1_wrapper_power_routed.rpt -pb design_1_wrapper_power_summary_routed.pb -rpx design_1_wrapper_power_routed.rpx
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+Resolution: To review and fix problems, please run Power Constraints Advisor in the GUI from Tools > Power Constraints Advisor or run report_power with the -advisory option to generate a text report.
+131 Infos, 7 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+INFO: [Vivado 12-24828] Executing command : report_clock_utilization -file design_1_wrapper_clock_utilization_routed.rpt
+INFO: [Vivado 12-24828] Executing command : report_bus_skew -warn_on_violation -file design_1_wrapper_bus_skew_routed.rpt -pb design_1_wrapper_bus_skew_routed.pb -rpx design_1_wrapper_bus_skew_routed.rpx
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+generate_parallel_reports: Time (s): cpu = 00:00:25 ; elapsed = 00:00:15 . Memory (MB): peak = 1985.977 ; gain = 81.316
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.036 . Memory (MB): peak = 2012.844 ; gain = 8.949
+Wrote PlaceDB: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.743 . Memory (MB): peak = 2021.547 ; gain = 17.652
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2021.547 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.141 . Memory (MB): peak = 2021.547 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.015 . Memory (MB): peak = 2021.547 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.012 . Memory (MB): peak = 2021.547 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:03 ; elapsed = 00:00:00.930 . Memory (MB): peak = 2021.547 ; gain = 17.652
+INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/project/antbase-pl-dev.runs/impl_1/design_1_wrapper_routed.dcp' has been generated.
+INFO: [Memdata 28-167] Found XPM memory block design_1_i/img_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst with a P_MEMORY_PRIMITIVE property set to auto. A value of block is required. You will not be able to use the updatemem program to update the bitstream with new data for the design_1_i/img_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst block.
+INFO: [Memdata 28-208] The XPM instance: <design_1_i/img_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst> is part of IP: <design_1_i/img_dma>. This XPM instance will be excluded from the .mmi because updatemem is prohibited from making changes to an XPM that is part of an IP.
+INFO: [Memdata 28-167] Found XPM memory block design_1_i/cost_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst with a P_MEMORY_PRIMITIVE property set to auto. A value of block is required. You will not be able to use the updatemem program to update the bitstream with new data for the design_1_i/cost_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst block.
+INFO: [Memdata 28-208] The XPM instance: <design_1_i/cost_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst> is part of IP: <design_1_i/cost_dma>. This XPM instance will be excluded from the .mmi because updatemem is prohibited from making changes to an XPM that is part of an IP.
+Command: write_bitstream -force design_1_wrapper.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z010'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z010'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado 12-3199] DRC finished with 0 Errors
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Writing bitstream ./design_1_wrapper.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+150 Infos, 7 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:00:21 ; elapsed = 00:00:15 . Memory (MB): peak = 2514.359 ; gain = 492.812
+INFO: [Common 17-206] Exiting Vivado at Fri Nov 27 18:19:32 2026...
+[Fri Nov 27 18:19:36 2026] impl_1 finished
+wait_on_runs: Time (s): cpu = 00:00:02 ; elapsed = 00:06:52 . Memory (MB): peak = 553.000 ; gain = 0.000
+# if {![string match {*write_bitstream Complete!*} [get_property STATUS [get_runs impl_1]]]} {
+#     error "Implementation failed: [get_property STATUS [get_runs impl_1]]"
+# }
+# open_run impl_1
+INFO: [Device 21-403] Loading part xc7z010clg400-1
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.373 . Memory (MB): peak = 783.809 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 299 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2024.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.053 . Memory (MB): peak = 906.262 ; gain = 3.422
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+INFO: [Designutils 20-5722] Start Reading Physical Databases.
+Reading placement.
+Read Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.011 . Memory (MB): peak = 1503.254 ; gain = 0.000
+Reading placer database...
+Read Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.017 . Memory (MB): peak = 1503.254 ; gain = 0.000
+Read PlaceDB: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.538 . Memory (MB): peak = 1503.254 ; gain = 0.000
+Read PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1503.254 ; gain = 0.000
+Reading routing.
+Read RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.133 . Memory (MB): peak = 1503.254 ; gain = 0.000
+Read Physdb Files: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.723 . Memory (MB): peak = 1503.254 ; gain = 0.000
+Restored from archive | CPU: 1.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.786 . Memory (MB): peak = 1503.254 ; gain = 2.988
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1503.254 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 35 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 30 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+  SRLC32E => SRL16E: 4 instances
+
+open_run: Time (s): cpu = 00:00:12 ; elapsed = 00:00:13 . Memory (MB): peak = 1503.254 ; gain = 950.254
+# set paths [get_timing_paths -max_paths 1 -nworst 1]
+# if {![llength $paths] || [get_property SLACK $paths] < 0} {error "Setup timing failed"}
+# set paths [get_timing_paths -delay_type min -max_paths 1 -nworst 1]
+# if {![llength $paths] || [get_property SLACK $paths] < 0} {error "Hold timing failed"}
+# report_timing_summary -file [file join $run_dir timing.rpt]
+# report_utilization -hierarchical -file [file join $run_dir utilization.rpt]
+# report_drc -file [file join $run_dir drc.rpt]
+Command: report_drc -file E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/drc.rpt
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/drc.rpt.
+report_drc completed successfully
+# write_debug_probes -force [file join $run_dir $project_name.ltx]
+INFO: [Chipscope 16-244] No debug cores were found in this design.
+# file copy -force [file join [get_property DIRECTORY [get_runs impl_1]] design_1_wrapper.bit] [file join $run_dir $project_name.bit]
+# write_hw_platform -fixed -force -include_bit -file [file join $run_dir $project_name.xsa]
+INFO: [Project 1-1918] Creating Hardware Platform: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/antbase-pl-dev.xsa ...
+INFO: [Project 1-1943] The Hardware Platform can be used for Hardware
+INFO: [Project 1-1941] Successfully created Hardware Platform: E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/dev-20261127-181133-603/antbase-pl-dev.xsa
+INFO: [Hsi 55-2053] elapsed time for repository (E:/Xilinx/Vivado/Vivado/2024.2/data/embeddedsw) loading 0 seconds
+# puts "ANTBASE BUILD PASSED"
+ANTBASE BUILD PASSED
+INFO: [Common 17-206] Exiting Vivado at Fri Nov 27 18:20:01 2026...
+ANTBASE_BUILD_EXIT=0

@@ -1,0 +1,33 @@
+#-----------------------------------------------------------
+# xsim v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Fri Nov 27 18:13:30 2026
+# Process ID         : 43964
+# Current directory  : C:/Users/29584/AppData/Local/Temp/ad-census-xsim-2fa03b23aca54afe89926f7897d32fb5
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/ad_census_selftest/xsim_script.tcl}
+# Log file           : C:/Users/29584/AppData/Local/Temp/ad-census-xsim-2fa03b23aca54afe89926f7897d32fb5/xsim.log
+# Journal file       : C:/Users/29584/AppData/Local/Temp/ad-census-xsim-2fa03b23aca54afe89926f7897d32fb5\xsim.jou
+# Running On         : ALKAID-
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 19045
+# Processor Detail   : AMD Ryzen 7 8845HS w/ Radeon 780M Graphics
+# CPU Frequency      : 3793 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 34155 MB
+# Swap memory        : 31447 MB
+# Total Virtual      : 65602 MB
+# Available Virtual  : 2947 MB
+#-----------------------------------------------------------
+source xsim.dir/ad_census_selftest/xsim_script.tcl
+# xsim {ad_census_selftest} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+TB_AD_CENSUS_PASS frames=5 groups=114325 lane_checks=914600 stalls=38618
+$finish called at time : 1750990 ns : File "E:/FPGA/FPGA-project/antbase-FPGA/vivado/sim/tb_ad_census.sv" Line 152
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:15 . Memory (MB): peak = 195.289 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 28396 KB (Peak: 28396 KB), Simulation CPU Usage: 14874 ms
+INFO: [Common 17-206] Exiting xsim at Fri Nov 27 18:13:47 2026...

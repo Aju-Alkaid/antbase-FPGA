@@ -18,3 +18,17 @@ components/yocto
 /project-spec/configs/.Xil/
 /project-spec/configs/.statistics
 /project-spec/configs/gen-machineconf.log.old
+
+# Keep local snapshots and machine-specific files out of the handoff.
+/antbase-FPGA-main/
+/.acl-recovery/
+/.learnings/
+/开发板资料/*.pdf
+
+# Vivado projects are generated; keep the curated validation logs in export/.
+/.Xil/
+/vivado/prj/
+/vivado/**/.Xil/
+!/vivado/export/base/build.log
+!/vivado/export/dev/build.log
+!/vivado/export/sim/*.log

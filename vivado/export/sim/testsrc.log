@@ -1,0 +1,43 @@
+#-----------------------------------------------------------
+# xsim v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Fri Nov 27 18:16:38 2026
+# Process ID         : 38868
+# Current directory  : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/sim-20261127-181630-533/testsrc
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/tb_antbase_testsrc/xsim_script.tcl}
+# Log file           : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/sim-20261127-181630-533/testsrc/xsim.log
+# Journal file       : E:/FPGA/FPGA-project/antbase-FPGA/vivado/prj/runs/sim-20261127-181630-533/testsrc\xsim.jou
+# Running On         : ALKAID-
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 19045
+# Processor Detail   : AMD Ryzen 7 8845HS w/ Radeon 780M Graphics
+# CPU Frequency      : 3793 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 34155 MB
+# Swap memory        : 32118 MB
+# Total Virtual      : 66273 MB
+# Available Virtual  : 10993 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_antbase_testsrc/xsim_script.tcl
+# xsim {tb_antbase_testsrc} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+T1: reset defaults
+T2: BUSY write-ignore with normal packet
+T2 packet integrity: PASS (38400 beats)
+T3: CONTROL=2 clears DONE
+T3b: normal packet with random backpressure (PAIR_ID=1)
+T3b packet integrity: PASS (random backpressure, byte-exact)
+T4: short packet (TLAST at beat 38398)
+T4 short packet: PASS (38399 beats, DONE=1, ERROR=0)
+T5: BP_HOLD freeze then DIAG_RESET recovery
+T5 recovery: PASS (fresh packet after reset recovery)
+T6: BP_STOP and busy configuration lock
+T6 recovery: PASS
+TB_ALL_PASS
+$finish called at time : 1969400 ns : File "E:/FPGA/FPGA-project/antbase-FPGA/vivado/sim/tb_antbase_testsrc.v" Line 471
+exit
+INFO: [Common 17-206] Exiting xsim at Fri Nov 27 18:16:41 2026...
