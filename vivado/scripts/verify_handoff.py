@@ -55,23 +55,61 @@ def main():
             dma = modules[instance]
             params = {p.attrib['NAME']:p.attrib.get('VALUE') for p in dma.findall('PARAMETERS/PARAMETER')}
             for key, value in {'C_INCLUDE_SG':'0','C_INCLUDE_MM2S':'0','C_INCLUDE_S2MM':'1','C_MICRO_DMA':'0',
-                               'C_SG_LENGTH_WIDTH':str(width),'C_S_AXIS_S2MM_TDATA_WIDTH':'32'}.items():
+                               'C_SG_LENGTH_WIDTH':str(width),'C_S_AXIS_S2MM_TDATA_WIDTH':'32',
+                               'C_M_AXI_S2MM_DATA_WIDTH':'64','C_INCLUDE_S2MM_DRE':'0'}.items():
                 checked(params.get(key) == value, f'{instance} {key} expected {value}, got {params.get(key)}')
-            checked(dma.find('MEMORYMAP/MEMRANGE[@ADDRESSBLOCK="HP0_DDR_LOWOCM"]') is not None,
+            for clock_name in ('s_axi_lite_aclk', 'm_axi_s2mm_aclk'):
+                clock = dma.find(f'PORTS/PORT[@NAME="{clock_name}"]')
+                checked(clock is not None and clock.attrib.get('CLKFREQUENCY') == '35714283' and
+                        clock.find('CONNECTIONS/CONNECTION[@INSTANCE="ps"][@PORT="FCLK_CLK0"]') is not None,
+                        f'{instance} {clock_name} is not connected to FCLK0')
+            dma_reset = dma.find('PORTS/PORT[@NAME="axi_resetn"]')
+            checked(dma_reset is not None and dma_reset.find('CONNECTIONS/CONNECTION[@INSTANCE="rst"][@PORT="peripheral_aresetn"]') is not None,
+                    f'{instance} reset is not connected to the peripheral reset')
+            intr = dma.find('PORTS/PORT[@NAME="s2mm_introut"]')
+            checked(intr is not None and intr.get('SENSITIVITY') == 'LEVEL_HIGH',
+                    f'{instance} S2MM interrupt must be active high level')
+            checked(dma.find('MEMORYMAP/MEMRANGE[@ADDRESSBLOCK="HP0_DDR_LOWOCM"][@INSTANCE="ps"][@SLAVEBUSINTERFACE="S_AXI_HP0"]') is not None,
                     f'{instance} lacks HP0 DDR segment')
+        for instance in ('gp', 'hp'):
+            interconnect = modules[instance]
+            checked(interconnect.find('PORTS/PORT[@NAME="ACLK"]/CONNECTIONS/CONNECTION[@INSTANCE="ps"][@PORT="FCLK_CLK0"]') is not None,
+                    f'{instance} interconnect clock is not FCLK0')
+            checked(interconnect.find('PORTS/PORT[@NAME="ARESETN"]/CONNECTIONS/CONNECTION[@INSTANCE="rst"][@PORT="interconnect_aresetn"]') is not None,
+                    f'{instance} interconnect reset is not connected')
         irq = ps.find('PORTS/PORT[@NAME="IRQ_F2P"]')
         checked(irq is not None and irq.attrib.get('LEFT') == ('1' if paths.profile == 'dev' else '0') and
                 irq.attrib.get('RIGHT') == '0', 'Unexpected fabric IRQ width')
-        irq_source = 'fabric_irq' if paths.profile == 'dev' else 'img_dma'
-        checked(irq.find(f'CONNECTIONS/CONNECTION[@INSTANCE="{irq_source}"]') is not None, 'Incorrect PS fabric IRQ source')
+        irq_source, irq_port = ('fabric_irq', 'dout') if paths.profile == 'dev' else ('img_dma', 's2mm_introut')
+        checked(irq.find(f'CONNECTIONS/CONNECTION[@INSTANCE="{irq_source}"][@PORT="{irq_port}"]') is not None,
+                'Incorrect PS fabric IRQ source')
         if paths.profile == 'dev':
             for index, instance in enumerate(('img_dma','cost_dma')):
                 port = modules['fabric_irq'].find(f'PORTS/PORT[@NAME="In{index}"]')
                 checked(port is not None and port.find(f'CONNECTIONS/CONNECTION[@INSTANCE="{instance}"][@PORT="s2mm_introut"]') is not None,
                         f'Incorrect IRQ input {index}')
-        reset = modules['rst'].find('PORTS/PORT[@NAME="ext_reset_in"]')
+        reset_module = modules['rst']
+        reset = reset_module.find('PORTS/PORT[@NAME="ext_reset_in"]')
         checked(reset is not None and reset.find('CONNECTIONS/CONNECTION[@INSTANCE="ps"][@PORT="FCLK_RESET0_N"]') is not None,
                 'Missing PS reset route')
+        reset_params = {p.attrib['NAME']:p.attrib.get('VALUE') for p in reset_module.findall('PARAMETERS/PARAMETER')}
+        aux = reset_module.find('PORTS/PORT[@NAME="aux_reset_in"]')
+        checked(reset_params.get('C_EXT_RESET_HIGH') == '0' and reset_params.get('C_AUX_RESET_HIGH') == '0',
+                'Unexpected reset input polarity')
+        checked(aux is not None and aux.attrib.get('POLARITY') == 'ACTIVE_LOW' and
+                aux.find('CONNECTIONS/CONNECTION[@INSTANCE="one"][@PORT="dout"]') is not None,
+                'Auxiliary reset must be connected to inactive constant one')
+        constant_params = {p.attrib['NAME']:p.attrib.get('VALUE') for p in modules['one'].findall('PARAMETERS/PARAMETER')}
+        checked(int(constant_params.get('CONST_VAL', '-1'), 0) == 1, 'Auxiliary reset constant is not one')
+        checked(reset_module.find('PORTS/PORT[@NAME="dcm_locked"]/CONNECTIONS/CONNECTION[@INSTANCE="one"][@PORT="dout"]') is not None,
+                'Reset controller lock must be connected to constant one')
+        checked(reset_module.find('PORTS/PORT[@NAME="slowest_sync_clk"]/CONNECTIONS/CONNECTION[@INSTANCE="ps"][@PORT="FCLK_CLK0"]') is not None,
+                'Reset controller clock is not FCLK0')
+        debug = reset_module.find('PORTS/PORT[@NAME="mb_debug_sys_rst"]')
+        zero_params = {p.attrib['NAME']:p.attrib.get('VALUE') for p in modules['zero'].findall('PARAMETERS/PARAMETER')}
+        checked(debug is not None and debug.attrib.get('POLARITY') == 'ACTIVE_HIGH' and
+                debug.find('CONNECTIONS/CONNECTION[@INSTANCE="zero"][@PORT="dout"]') is not None and
+                int(zero_params.get('CONST_VAL', '-1'), 0) == 0, 'Debug reset must be inactive')
     print(f'XSA_CHECK_PASS profile={paths.profile} sha256={hashlib.sha256(paths.xsa.read_bytes()).hexdigest()}')
     for instance, (start, end) in sorted(ranges.items()):
         print(f'{instance}: 0x{start:08X}..0x{end:08X}')

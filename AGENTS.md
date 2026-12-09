@@ -2,7 +2,11 @@
 
 > 本文件是 agent 接管本工程的长期记忆文档，随开发持续维护。
 > 每次会话开始先读本文件；完成重要工作后追加「变更日志」；发现新的坑/事实随时补录。
-> 最后更新：2026-12-04（PL v0.1 本地交接整理，待板级验收）
+> 最后更新：2026-12-10（PL v0.1.1 DMA 复位修复，待板级验证）
+
+**当前联调版本为 [PL v0.1.1](vivado/export/reset-fix/README.md)**。基线和开发版均已重新实现，XSA 已核验。辅助复位接非有效常数 1，调试复位接常数 0。两版通过生成复位 IP 的释放与再次复位测试，三个 DMA IP 均通过 16 字节 S2MM 网表传输及完成中断测试。Linux 侧报告当前 PXE 参数仍屏蔽 `xilinx_vdma_driver_init`，现场 probe 尚待用临时启动项验证。保留现有可启动配置及其完整产物。
+
+**2026-12-10 旧版复核**。提交 `cdcaf64` 中的 v0.1 base/dev XSA 将低有效的辅助复位接至常数 0，导致 AXI 互联、DMA、图源及开发版 GPIO 持续处于复位。旧版复位 IP 网表在外部复位释放并运行 400 拍后两路 aresetn 仍为 0，改接常数 1 后释放。原交付检查遗漏了辅助复位极性与释放验证。Linux 工程根仍引用旧纯 PS XSA，现场应以实际加载的位流和 DTB 为准。Linux 人员报告 `initcall_blacklist=xilinx_vdma_driver_init` 仍生效，需按临时 PXE 步骤验证现场启动停点。 [验证记录](vivado/export/reset-fix/validation.md)
 
 ---
 
@@ -13,7 +17,7 @@
 | 工程 | Antbase：基于 Zynq-7010 的金属磨削缺陷双目三维检测系统（FPGA 加速 YOLOv12-SGBM，后续阶段） |
 | 工程布局 | 仓库根保留 PetaLinux 2025.2、`ps_app/`、`host_app/` 和 `docs/`；PL 源码和交付物在 `vivado/`。 |
 | 器件 | `xc7z010clg400-1`（蚂蚁 S9 控制板，AntMiner_ControlBoard_XC7010 V1.0） |
-| 当前阶段 | PL v0.1 通过仿真和布局布线。PS 模拟采集与回放已有历史验证；PL DMA、实体板启动和 TCP 闭环待联合验收。 |
+| 当前阶段 | PL v0.1.1 已通过本地实现及网表回归。Linux DMA probe、实体板采集和 TCP 闭环待联合验收。 |
 | 权威接口文档 | [docs/pl-ps-interface.md](docs/pl-ps-interface.md)（以它为准） |
 | TCP 协议文档 | [docs/protocol.md](docs/protocol.md)（PC↔PS，PL 不直接相关） |
 
@@ -35,7 +39,7 @@
 | `design_1_wrapper.xsa` | 仓库当前 XSA：**纯 PS 平台，无任何 PL IP**（详见 §5） |
 | 学位论文 PDF | 背景资料，非工程依据 |
 
-**注意**：文档中的盘符（/home/aiyu/...、build/ 子目录等）为对方构建机路径，一律不可用。
+**注意**：历史文档中的构建机绝对路径与临时构建目录需按本地环境替换。
 
 ## 4. PL–PS 接口合同 v0.1（实现必须满足）
 
@@ -149,3 +153,6 @@ _analysis/     # XSA 解包等分析中间物（可删）
 
 ### 2026-12-04
 - 以 GitHub 上游原始提交为父版本，保留原 PetaLinux、PS 和上位机配置；在仓库根加入 `vivado/` 源码、重建入口、交付镜像和验证记录。原始快照与可重建的 Vivado 工程缓存不纳入版本控制。
+
+### 2026-12-10
+- PL v0.1.1 修复低有效辅助复位的常量接线。两套实现、XSA 和复位网表测试通过，图像与代价 DMA 的 IP 网表传输及 IRQ 验证通过。首轮并发构建遇到 OOC 子进程内存不足，单 OOC 作业顺序重建成功。旧交付镜像保留，新镜像及临时 PXE 测试步骤见 [v0.1.1 DMA 联调交接](vivado/export/reset-fix/README.md)。现场 probe 和真实 DDR 传输待确认。

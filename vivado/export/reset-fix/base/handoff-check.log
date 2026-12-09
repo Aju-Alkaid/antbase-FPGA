@@ -1,0 +1,4 @@
+XSA_CHECK_PASS profile=base sha256=66fa65607894e835d574ee002e1df4c32184f4547eb514357950ff884c02a324
+img_dma: 0x40400000..0x4040FFFF
+tsrc: 0x43C00000..0x43C0FFFF
+FCLK0: 35714283 Hz; PS fabric reset and DDR patch targets verified

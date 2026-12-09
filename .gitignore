@@ -32,3 +32,6 @@ components/yocto
 !/vivado/export/base/build.log
 !/vivado/export/dev/build.log
 !/vivado/export/sim/*.log
+!/vivado/export/reset-fix/*/handoff-check.log
+/vivado/export/reset-fix/*/*.rpt
+/Antbase-PL-v*.zip

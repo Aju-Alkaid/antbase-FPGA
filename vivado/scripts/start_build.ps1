@@ -1,8 +1,10 @@
 param(
     [ValidateSet('base','dev')][string] $Profile = 'base',
-    [string] $VivadoBin = 'E:\Xilinx\Vivado\Vivado\2024.2\bin'
+    [string] $VivadoBin = $env:ANTBASE_VIVADO_BIN
 )
 $ErrorActionPreference = 'Stop'
+if (!$VivadoBin) { $VivadoBin = Split-Path (Get-Command vivado.bat -ErrorAction Stop).Source }
+$VivadoBin = (Resolve-Path -LiteralPath $VivadoBin).Path
 $plRoot = Split-Path $PSScriptRoot
 $runRoot = Join-Path $plRoot 'prj\runs'
 New-Item -ItemType Directory -Force -Path $runRoot | Out-Null

@@ -61,8 +61,8 @@ ip proc_sys_reset:5.0 rst {CONFIG.C_EXT_RESET_HIGH 0}
 ip xlconstant:1.1 one {CONFIG.CONST_VAL 1}
 ip xlconstant:1.1 zero {CONFIG.CONST_VAL 0}
 wires ps/FCLK_RESET0_N rst/ext_reset_in
-wires one/dout rst/dcm_locked
-wires zero/dout rst/aux_reset_in rst/mb_debug_sys_rst
+wires one/dout rst/dcm_locked rst/aux_reset_in
+wires zero/dout rst/mb_debug_sys_rst
 wires ps/FCLK_CLK0 rst/slowest_sync_clk ps/M_AXI_GP0_ACLK ps/S_AXI_HP0_ACLK \
     tsrc/s_axi_aclk tsrc/m_axis_aclk img_dma/s_axi_lite_aclk img_dma/m_axi_s2mm_aclk
 wires rst/peripheral_aresetn tsrc/s_axi_aresetn tsrc/m_axis_aresetn img_dma/axi_resetn
@@ -93,7 +93,8 @@ set wrappers [make_wrapper -files $bd -top]
 add_files -norecurse $wrappers
 set_property top design_1_wrapper [get_filesets sources_1]
 update_compile_order -fileset sources_1
-launch_runs impl_1 -to_step write_bitstream -jobs 4
+# Keep OOC concurrency low on Windows hosts with limited available commit memory.
+launch_runs impl_1 -to_step write_bitstream -jobs 1
 wait_on_run impl_1
 if {![string match {*write_bitstream Complete!*} [get_property STATUS [get_runs impl_1]]]} {
     error "Implementation failed: [get_property STATUS [get_runs impl_1]]"
